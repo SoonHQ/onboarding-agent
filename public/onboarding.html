@@ -266,6 +266,69 @@
             margin-top: 8px;
             display: none;
         }
+
+        /* Department Pills */
+        .department-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .dept-pill {
+            padding: 8px 16px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+
+        .dept-pill:hover {
+            border-color: var(--primary);
+            background: #f0f4f8;
+        }
+
+        .dept-pill.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .company-logo-large {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-label {
+            display: block;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-gray);
+            margin-bottom: 6px;
+        }
+
+        .text-input-field {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .text-input-field:focus {
+            border-color: var(--primary);
+        }
     </style>
 </head>
 
@@ -276,9 +339,65 @@
     </div>
 
     <div class="main-container" id="mainContainer">
-        <!-- Step 1: Initial Challenge -->
-        <div id="step1" class="fade-in">
+        <!-- Step 0: Email Entry -->
+        <div id="emailStep" class="fade-in">
+            <h1>Get started with Soon</h1>
+            <p class="subtitle">Enter your work email to continue</p>
+
+            <div class="input-container">
+                <input type="email" class="text-input-field" id="emailInput" placeholder="name@company.com"
+                    style="margin-bottom: 0;">
+                <div class="feedback-message" id="emailFeedback"></div>
+            </div>
+
+            <button class="btn-primary" id="emailContinueBtn" style="margin-top: 16px;">Continue</button>
+        </div>
+
+        <!-- Step 0.5: Team Setup (Enrichment) -->
+        <div id="teamSetupStep" class="hidden fade-in">
             <div class="step-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <h1>Tell us about your team</h1>
+            <p class="subtitle">We will use this to set up everything automatically</p>
+
+            <img src="" id="teamLogo" class="company-logo-large hidden">
+
+            <div style="width: 100%; max-width: 400px; margin: 0 auto;">
+                <label class="input-label">Company website</label>
+                <input type="text" class="text-input-field" id="websiteInput" placeholder="https://www.company.com">
+
+                <label class="input-label">Company name</label>
+                <input type="text" class="text-input-field" id="companyNameInput" placeholder="Company Name">
+
+                <label class="input-label">Department</label>
+                <input type="text" class="text-input-field" id="departmentInput" placeholder="e.g. Customer support">
+
+                <div class="department-grid" id="deptGrid">
+                    <div class="dept-pill">Customer Support</div>
+                    <div class="dept-pill">Sales</div>
+                    <div class="dept-pill">Marketing</div>
+                    <div class="dept-pill">Operations</div>
+                    <div class="dept-pill">Engineering</div>
+                    <div class="dept-pill">HR</div>
+                    <div class="dept-pill">Product</div>
+                    <div class="dept-pill">Finance</div>
+                    <div class="dept-pill">IT</div>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="teamContinueBtn" style="margin-top: 32px;">Next</button>
+            <div style="text-align: center; font-size: 12px; color: #999; margin-top: 8px;">Press ⌘ + Enter</div>
+        </div>
+
+        <!-- Step 1: Initial Challenge -->
+        <div id="step1" class="hidden fade-in">
+            <div class="step-dots">
+                <div class="dot"></div>
                 <div class="dot active"></div>
                 <div class="dot"></div>
                 <div class="dot"></div>
@@ -321,6 +440,7 @@
         <!-- Dynamic Questions -->
         <div id="dynamicQuestionStep" class="hidden">
             <div class="step-dots">
+                <div class="dot"></div>
                 <div class="dot"></div>
                 <div class="dot active"></div>
                 <div class="dot"></div>
@@ -387,6 +507,8 @@
         let userChallenge = '';
         let currentQuestion = '';
         let history = []; // Array of { question, answer }
+        let userEmail = '';
+        let companyData = {};
 
         // Load from localStorage if available
         try {
@@ -405,7 +527,20 @@
         }
 
         // Elements
+        const emailStep = document.getElementById('emailStep');
+        const teamSetupStep = document.getElementById('teamSetupStep');
         const step1 = document.getElementById('step1');
+
+        const emailInput = document.getElementById('emailInput');
+        const emailContinueBtn = document.getElementById('emailContinueBtn');
+
+        const websiteInput = document.getElementById('websiteInput');
+        const companyNameInput = document.getElementById('companyNameInput');
+        const departmentInput = document.getElementById('departmentInput');
+        const teamLogo = document.getElementById('teamLogo');
+        const teamContinueBtn = document.getElementById('teamContinueBtn');
+        const deptPills = document.querySelectorAll('.dept-pill');
+
         const analyzingState = document.getElementById('analyzingState');
         const dynamicQuestionStep = document.getElementById('dynamicQuestionStep');
         const challengeInput = document.getElementById('challengeInput');
@@ -417,6 +552,73 @@
         const answerInput = document.getElementById('answerInput');
         const nextQuestionBtn = document.getElementById('nextQuestionBtn');
         const skipBtn = document.getElementById('skipBtn');
+
+        // Email Step
+        emailContinueBtn.addEventListener('click', handleEmailSubmit);
+        emailInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleEmailSubmit();
+        });
+
+        async function handleEmailSubmit() {
+            const email = emailInput.value.trim();
+            if (!email || !email.includes('@')) {
+                document.getElementById('emailFeedback').textContent = 'Please enter a valid email.';
+                document.getElementById('emailFeedback').style.display = 'block';
+                return;
+            }
+            userEmail = email;
+
+            // Enrich
+            emailContinueBtn.textContent = 'Checking...';
+            try {
+                const response = await fetch('/api/onboarding/enrich', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await response.json();
+
+                if (data.found && data.company) {
+                    companyData = data.company;
+                    websiteInput.value = companyData.website_url || '';
+                    companyNameInput.value = companyData.name || '';
+                    if (companyData.logo_url) {
+                        teamLogo.src = companyData.logo_url;
+                        teamLogo.classList.remove('hidden');
+                    }
+
+                    // Pre-fill department
+                    if (companyData.department) {
+                        departmentInput.value = companyData.department;
+                        // Try to select matching pill
+                        deptPills.forEach(pill => {
+                            if (pill.textContent.toLowerCase() === companyData.department.toLowerCase()) {
+                                pill.classList.add('selected');
+                            }
+                        });
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+
+            emailStep.classList.add('hidden');
+            teamSetupStep.classList.remove('hidden');
+        }
+
+        // Team Setup Step
+        deptPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                departmentInput.value = pill.textContent;
+                deptPills.forEach(p => p.classList.remove('selected'));
+                pill.classList.add('selected');
+            });
+        });
+
+        teamContinueBtn.addEventListener('click', () => {
+            teamSetupStep.classList.add('hidden');
+            step1.classList.remove('hidden');
+        });
 
         // Event Listeners
         continueBtn.addEventListener('click', submitChallenge);

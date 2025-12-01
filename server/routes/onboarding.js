@@ -117,22 +117,100 @@ router.post('/next-question', async (req, res) => {
 });
 
 // POST /api/onboarding/enrich
-// Mock implementation for prototype if no API key
 router.post('/enrich', async (req, res) => {
     const { email } = req.body;
-    // TODO: Implement Apollo.io or similar here
-    // For now, we return a mock success if it looks like a business email
 
-    if (email && email.includes('@')) {
-        const domain = email.split('@')[1];
-        res.json({
+    if (!email || !email.includes('@')) {
+        return res.json({ found: false });
+    }
+
+    const domain = email.split('@')[1];
+    const apiKey = process.env.APOLLO_API_KEY;
+
+    // If no API key, use mock data for testing/prototype
+    if (!apiKey) {
+        console.log('No Apollo API Key found, using mock data');
+        // Mock logic
+        if (domain.includes('netflix')) {
+            return res.json({
+                found: true,
+                company: {
+                    name: 'Netflix',
+                    logo_url: 'https://logo.clearbit.com/netflix.com',
+                    website_url: 'https://www.netflix.com'
+                }
+            });
+        }
+        // Generic mock
+        return res.json({
             found: true,
             company: {
-                name: domain.split('.')[0].toUpperCase(),
-                logo: `https://logo.clearbit.com/${domain}`
+                name: domain.split('.')[0].charAt(0).toUpperCase() + domain.split('.')[0].slice(1),
+                logo_url: `https://logo.clearbit.com/${domain}`,
+                website_url: `https://${domain}`
             }
         });
-    } else {
+    }
+
+    try {
+        // 1. Try to find the person first to get department/title
+        const personResponse = await fetch(`https://api.apollo.io/v1/people/match?email=${email}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache',
+                'X-Api-Key': apiKey
+            }
+        });
+
+        const personData = await personResponse.json();
+        console.log('Apollo Person Data:', JSON.stringify(personData, null, 2)); // DEBUG LOG
+
+        let department = '';
+
+        if (personData.person) {
+            // Try to get department from various fields
+            // Apollo returns arrays like ["c_suite"] or ["engineering"]
+            let rawDept = personData.person.departments?.[0] || personData.person.functions?.[0] || '';
+
+            // Format: replace underscores with spaces and capitalize words
+            if (rawDept) {
+                department = rawDept
+                    .split('_')
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ');
+            }
+        }
+
+        // 2. Enrich Organization (using domain)
+        const orgResponse = await fetch(`https://api.apollo.io/v1/organizations/enrich?domain=${domain}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache',
+                'X-Api-Key': apiKey
+            }
+        });
+
+        const orgData = await orgResponse.json();
+
+        if (orgData.organization) {
+            res.json({
+                found: true,
+                company: {
+                    name: orgData.organization.name,
+                    logo_url: orgData.organization.logo_url || `https://logo.clearbit.com/${domain}`,
+                    website_url: orgData.organization.website_url,
+                    department: department // Add department to response
+                }
+            });
+        } else {
+            // Fallback if org not found but person might be (unlikely but possible)
+            res.json({ found: false });
+        }
+
+    } catch (error) {
+        console.error('Apollo API Error:', error);
         res.json({ found: false });
     }
 });
