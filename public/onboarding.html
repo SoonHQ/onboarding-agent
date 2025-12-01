@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soon - Personalized Onboarding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5469d4;
+            --primary-hover: #4c5fbf;
+            --text-dark: #1a1f36;
+            --text-gray: #697386;
+            --bg-light: #f7fafc;
+            --white: #ffffff;
+            --error: #e22525;
+            --border: #e3e8ee;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--white);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .help-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .step-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #e3e8ee;
+            transition: background-color 0.3s;
+        }
+
+        .dot.active {
+            background-color: var(--primary);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 16px;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .input-container {
+            width: 100%;
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .challenge-input {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: none;
+            min-height: 120px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        .challenge-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(84, 105, 212, 0.1);
+        }
+
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .enrichment-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            background: #f0f4f8;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .enrichment-badge.visible {
+            opacity: 1;
+        }
+
+        .company-logo {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            width: 100%;
+            max-width: 200px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+
+        /* Loading State */
+        .analyzing-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sparkle-icon {
+            width: 48px;
+            height: 48px;
+            background: #e6eafc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            margin-bottom: 24px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(84, 105, 212, 0.4);
+            }
+
+            70% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 10px rgba(84, 105, 212, 0);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(84, 105, 212, 0);
+            }
+        }
+
+        .analyzing-pill {
+            background: #e6eafc;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Question Transition */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .feedback-message {
+            color: var(--error);
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="logo">soon</div>
+        <a href="#" class="help-link">Need help? Contact us</a>
+    </div>
+
+    <div class="main-container" id="mainContainer">
+        <!-- Step 1: Initial Challenge -->
+        <div id="step1" class="fade-in">
+            <div class="step-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <h1>What is your biggest challenge?</h1>
+            <p class="subtitle">This helps us guide you and personalise your setup</p>
+
+            <div class="input-container">
+                <textarea class="challenge-input" id="challengeInput"
+                    placeholder="e.g. It is difficult to manage multi tier teams across different timezones..."></textarea>
+                <div class="input-footer">
+                    <span>Short and honest is perfect</span>
+                    <div class="enrichment-badge" id="enrichmentBadge">
+                        <img src="" alt="" class="company-logo" id="companyLogo">
+                        <span id="companyName"></span>
+                    </div>
+                </div>
+                <div class="feedback-message" id="feedbackMessage"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <button class="btn-secondary">Back</button>
+                <button class="btn-primary" id="continueBtn">Continue</button>
+            </div>
+            <div style="text-align: right; font-size: 12px; color: #999; margin-top: 8px;">Press ⌘ + Enter</div>
+        </div>
+
+        <!-- Analyzing State -->
+        <div id="analyzingState" class="analyzing-state">
+            <div class="analyzing-pill">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                </svg>
+                Analyzing Challenge
+            </div>
+        </div>
+
+        <!-- Dynamic Questions -->
+        <div id="dynamicQuestionStep" class="hidden">
+            <div class="step-dots">
+                <div class="dot"></div>
+                <div class="dot active"></div>
+                <div class="dot"></div>
+            </div>
+
+            <div class="analyzing-pill" style="margin-bottom: 24px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                </svg>
+                Follow-up <span id="questionIndex">1</span> of 3
+            </div>
+
+            <h1 id="dynamicQuestionText">Loading question...</h1>
+
+            <div class="input-container">
+                <textarea class="challenge-input" id="answerInput" placeholder="Type your answer here..."></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <button class="btn-secondary" id="backBtn">Back</button>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn-secondary" id="skipBtn">Skip</button>
+                    <button class="btn-primary" id="nextQuestionBtn">Continue</button>
+                </div>
+            </div>
+            <div style="text-align: right; font-size: 12px; color: #999; margin-top: 8px;">Press ⌘ + Enter</div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsStep" class="hidden fade-in" style="width: 100%; text-align: left;">
+            <div style="text-align: center; margin-bottom: 32px;">
+                <div class="sparkle-icon" style="margin: 0 auto 24px auto; animation: none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <h1>Onboarding Complete</h1>
+                <p class="subtitle">Here is a summary of your responses (Testing Only)</p>
+            </div>
+
+            <div class="input-container" style="background: #f8f9fa; padding: 24px; border: 1px solid var(--border);">
+                <div style="margin-bottom: 24px;">
+                    <h3
+                        style="font-size: 14px; color: var(--text-gray); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Biggest Challenge</h3>
+                    <p id="resultChallenge" style="font-size: 16px; color: var(--text-dark); line-height: 1.5;"></p>
+                </div>
+
+                <div id="resultHistory">
+                    <!-- Dynamic History -->
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="restartPrototype()" style="width: 100%; max-width: 100%;">Restart
+                Prototype</button>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentQuestionIndex = 0;
+        let userChallenge = '';
+        let currentQuestion = '';
+        let history = []; // Array of { question, answer }
+
+        // Load from localStorage if available
+        try {
+            const savedHistory = localStorage.getItem('onboarding_history');
+            const savedChallenge = localStorage.getItem('onboarding_challenge');
+            if (savedHistory) history = JSON.parse(savedHistory);
+            if (savedChallenge) userChallenge = savedChallenge;
+        } catch (e) {
+            console.error('Error loading from localStorage', e);
+        }
+
+        function restartPrototype() {
+            localStorage.removeItem('onboarding_history');
+            localStorage.removeItem('onboarding_challenge');
+            location.reload();
+        }
+
+        // Elements
+        const step1 = document.getElementById('step1');
+        const analyzingState = document.getElementById('analyzingState');
+        const dynamicQuestionStep = document.getElementById('dynamicQuestionStep');
+        const challengeInput = document.getElementById('challengeInput');
+        const continueBtn = document.getElementById('continueBtn');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+
+        const questionIndexSpan = document.getElementById('questionIndex');
+        const dynamicQuestionText = document.getElementById('dynamicQuestionText');
+        const answerInput = document.getElementById('answerInput');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+        const skipBtn = document.getElementById('skipBtn');
+
+        // Event Listeners
+        continueBtn.addEventListener('click', submitChallenge);
+
+        challengeInput.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                submitChallenge();
+            }
+        });
+
+        nextQuestionBtn.addEventListener('click', () => handleNextQuestion(false));
+        answerInput.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                handleNextQuestion();
+            }
+        });
+
+        skipBtn.addEventListener('click', () => handleNextQuestion(true));
+
+        // Mock Enrichment (Simulating finding company info from email if typed, 
+        // but here we just look for domain-like text for the prototype)
+        challengeInput.addEventListener('input', (e) => {
+            const text = e.target.value;
+            // Very basic mock check for "email-like" or "domain-like" string to show enrichment
+            if (text.includes('@soon.works')) {
+                showEnrichment('Soon', 'https://logo.clearbit.com/soon.works');
+            }
+        });
+
+        function showEnrichment(name, logoUrl) {
+            const badge = document.getElementById('enrichmentBadge');
+            document.getElementById('companyName').textContent = name;
+            document.getElementById('companyLogo').src = logoUrl;
+            badge.classList.add('visible');
+        }
+
+        async function submitChallenge() {
+            userChallenge = challengeInput.value.trim();
+            if (!userChallenge) {
+                showError('Please tell us about your challenge.');
+                return;
+            }
+
+            // UI Transition
+            step1.classList.add('hidden');
+            analyzingState.style.display = 'flex';
+
+            try {
+                const response = await fetch('/api/onboarding/analyze-challenge', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ challenge: userChallenge })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    // Handle Safeguards
+                    analyzingState.style.display = 'none';
+                    step1.classList.remove('hidden');
+                    showError(data.message || 'Something went wrong. Please try again.');
+                    return;
+                }
+
+                currentQuestion = data.question;
+                currentQuestionIndex = 0;
+                history = [];
+
+                // Show first question
+                setTimeout(() => {
+                    analyzingState.style.display = 'none';
+                    showQuestion(currentQuestion, 0);
+                }, 1000);
+
+            } catch (err) {
+                console.error(err);
+                analyzingState.style.display = 'none';
+                step1.classList.remove('hidden');
+                showError('Failed to connect to the server.');
+            }
+        }
+
+        function showQuestion(questionText, index) {
+            dynamicQuestionStep.classList.remove('hidden');
+            dynamicQuestionStep.classList.add('fade-in');
+
+            questionIndexSpan.textContent = index + 1;
+            dynamicQuestionText.textContent = questionText;
+            answerInput.value = '';
+            answerInput.focus();
+
+            // Update dots
+            const dots = dynamicQuestionStep.querySelectorAll('.dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        async function handleNextQuestion(skip = false) {
+            const answer = answerInput.value.trim();
+
+            if (!skip && !answer) {
+                // Shake effect or simple alert for now
+                answerInput.style.borderColor = 'var(--error)';
+                return;
+            }
+            answerInput.style.borderColor = 'var(--border)';
+
+            // Save to history
+            history.push({
+                question: currentQuestion,
+                answer: skip ? "Skipped" : answer
+            });
+
+            // Persist to localStorage
+            localStorage.setItem('onboarding_history', JSON.stringify(history));
+            localStorage.setItem('onboarding_challenge', userChallenge);
+
+            // Check if we are done (3 questions answered)
+            if (history.length >= 3) {
+                showResults();
+                return;
+            }
+
+            // Fetch next question
+            dynamicQuestionStep.classList.add('hidden');
+            dynamicQuestionStep.classList.remove('fade-in');
+            analyzingState.style.display = 'flex';
+
+            try {
+                const response = await fetch('/api/onboarding/next-question', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        challenge: userChallenge,
+                        history: history
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.done) {
+                    showResults();
+                    return;
+                }
+
+                currentQuestion = data.question;
+                currentQuestionIndex++;
+
+                setTimeout(() => {
+                    analyzingState.style.display = 'none';
+                    showQuestion(currentQuestion, currentQuestionIndex);
+                }, 1000);
+
+            } catch (err) {
+                console.error(err);
+                alert('Error fetching next question');
+                location.reload();
+            }
+        }
+
+        function showResults() {
+            dynamicQuestionStep.classList.add('hidden');
+            analyzingState.style.display = 'none';
+
+            const resultsStep = document.getElementById('resultsStep');
+            const resultChallenge = document.getElementById('resultChallenge');
+            const resultHistory = document.getElementById('resultHistory');
+
+            resultChallenge.textContent = userChallenge;
+
+            resultHistory.innerHTML = history.map((h, i) => `
+                <div style="margin-bottom: 24px; border-top: 1px solid #e3e8ee; padding-top: 16px;">
+                    <h3 style="font-size: 14px; color: var(--text-gray); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Follow-up ${i + 1}</h3>
+                    <p style="font-weight: 600; margin-bottom: 4px;">${h.question}</p>
+                    <p style="color: var(--primary);">${h.answer}</p>
+                </div>
+            `).join('');
+
+            resultsStep.classList.remove('hidden');
+        }
+
+        function showError(msg) {
+            feedbackMessage.textContent = msg;
+            feedbackMessage.style.display = 'block';
+            challengeInput.style.borderColor = 'var(--error)';
+        }
+    </script>
+</body>
+
+</html>

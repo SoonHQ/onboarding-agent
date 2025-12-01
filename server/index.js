@@ -5,6 +5,8 @@ import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import dotenv from 'dotenv';
 import apiRoutes from './routes/api.js';
+import onboardingRoutes from './routes/onboarding.js';
+import multer from 'multer';
 
 dotenv.config();
 
@@ -15,7 +17,7 @@ const __dirname = path.dirname(__filename);
 async function ensureDirectories() {
   const uploadsDir = path.join(__dirname, '../uploads');
   const outputDir = path.join(__dirname, '../output');
-  
+
   try {
     await fs.mkdir(uploadsDir, { recursive: true });
     await fs.mkdir(outputDir, { recursive: true });
@@ -25,6 +27,7 @@ async function ensureDirectories() {
 }
 
 const app = express();
+const upload = multer({ dest: 'uploads/' });
 const PORT = process.env.PORT || 3000;
 
 // Middleware
@@ -37,6 +40,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 // API routes
 app.use('/api', apiRoutes);
+app.use('/api/onboarding', onboardingRoutes);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
