@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -71,6 +72,7 @@
                 opacity: 0;
                 transform: translateY(10px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -319,7 +321,9 @@
             border-color: #667eea;
         }
 
-        .edit-btn, .remove-btn, .add-btn {
+        .edit-btn,
+        .remove-btn,
+        .add-btn {
             padding: 6px 12px;
             border: none;
             border-radius: 4px;
@@ -508,8 +512,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         .error {
@@ -532,21 +541,24 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
             <div>
                 <h1>Schedule Extraction Agent</h1>
-                <div class="status">Ready to process your schedules</div>
+                <div class="status">Ready to process your schedules | <a href="/onboarding.html"
+                        style="color: rgba(255,255,255,0.8);">Switch to Onboarding Agent</a></div>
             </div>
         </div>
-        
+
         <div class="chat-container" id="chatContainer">
             <div class="message assistant">
                 <div class="message-avatar">AI</div>
                 <div class="message-content">
                     <div class="message-bubble">
-                        <p>Hello! I'm your schedule extraction agent. I can help you extract information from schedule files.</p>
+                        <p>Hello! I'm your schedule extraction agent. I can help you extract information from schedule
+                            files.</p>
                         <p style="margin-top: 8px;">You can upload:</p>
                         <ul style="margin-left: 20px; margin-top: 4px;">
                             <li>Spreadsheet files (.xlsx, .csv)</li>
@@ -570,12 +582,8 @@
                 <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg,.gif,.webp" />
                 <label for="fileInput" class="file-input-label">📎 Upload</label>
             </div>
-            <textarea 
-                class="text-input" 
-                id="textInput" 
-                placeholder="Type a message or upload a schedule file..."
-                rows="1"
-            ></textarea>
+            <textarea class="text-input" id="textInput" placeholder="Type a message or upload a schedule file..."
+                rows="1"></textarea>
             <button class="send-btn" id="sendBtn">Send</button>
         </div>
     </div>
@@ -588,13 +596,13 @@
         let isLoading = false;
 
         // Auto-resize textarea
-        textInput.addEventListener('input', function() {
+        textInput.addEventListener('input', function () {
             this.style.height = 'auto';
             this.style.height = this.scrollHeight + 'px';
         });
 
         // Send message on Enter (Shift+Enter for new line)
-        textInput.addEventListener('keydown', function(e) {
+        textInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 sendMessage();
@@ -605,7 +613,7 @@
         sendBtn.addEventListener('click', sendMessage);
 
         // File input change
-        fileInput.addEventListener('change', function(e) {
+        fileInput.addEventListener('change', function (e) {
             if (e.target.files.length > 0) {
                 uploadFile(e.target.files[0]);
             }
@@ -614,17 +622,17 @@
         function addMessage(role, content, isFile = false) {
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${role}`;
-            
+
             const avatar = document.createElement('div');
             avatar.className = 'message-avatar';
             avatar.textContent = role === 'user' ? 'You' : 'AI';
-            
+
             const contentDiv = document.createElement('div');
             contentDiv.className = 'message-content';
-            
+
             const bubble = document.createElement('div');
             bubble.className = 'message-bubble';
-            
+
             if (isFile) {
                 const fileInfo = document.createElement('div');
                 fileInfo.className = 'file-upload';
@@ -644,14 +652,14 @@
                     bubble.textContent = JSON.stringify(content, null, 2);
                 }
             }
-            
+
             contentDiv.appendChild(bubble);
             messageDiv.appendChild(avatar);
             messageDiv.appendChild(contentDiv);
-            
+
             chatContainer.appendChild(messageDiv);
             chatContainer.scrollTop = chatContainer.scrollHeight;
-            
+
             return bubble;
         }
 
@@ -680,13 +688,13 @@
 
         function formatExtractedDataForDisplayClient(extractedData) {
             if (!extractedData) return 'No data available to display.';
-            
+
             const weeks = extractedData.weeks || [];
             const employees = extractedData.employees || [];
             const schedule = extractedData.schedule || [];
-            
+
             let formatted = '## 📋 Extracted Schedule Information\n\n';
-            
+
             // Format Shift Patterns
             if (weeks.length > 0) {
                 formatted += '### 🔄 Shift Pattern Templates\n\n';
@@ -709,7 +717,7 @@
                     formatted += '\n';
                 });
             }
-            
+
             // Format Employees
             if (employees.length > 0) {
                 formatted += '### 👥 Employees\n\n';
@@ -722,7 +730,7 @@
                 });
                 formatted += '\n';
             }
-            
+
             // Format Schedule
             if (schedule.length > 0) {
                 formatted += '### 📅 Schedule Instances\n\n';
@@ -746,7 +754,7 @@
                     formatted += `... and ${schedule.length - 10} more schedule instances\n\n`;
                 }
             }
-            
+
             return formatted || 'No data extracted.';
         }
 
@@ -755,29 +763,29 @@
             if (!text || typeof text !== 'string') {
                 return '<p>No data available to display.</p>';
             }
-            
+
             // Simple markdown to HTML converter
             let html = text;
-            
+
             // Headers
             html = html.replace(/^### (.*$)/gim, '<h3 style="margin-top: 20px; margin-bottom: 10px; color: #495057; font-size: 16px; font-weight: 600;">$1</h3>');
             html = html.replace(/^## (.*$)/gim, '<h2 style="margin-top: 24px; margin-bottom: 12px; color: #212529; font-size: 20px; font-weight: 700;">$1</h2>');
-            
+
             // Bold text
             html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
-            
+
             // Numbered lists
             html = html.replace(/^(\d+)\. \*\*(.*?)\*\*(.*$)/gim, '<div style="margin: 12px 0 8px 0;"><strong style="color: #667eea;">$1. $2</strong>$3</div>');
             html = html.replace(/^(\d+)\. (.*$)/gim, '<div style="margin: 8px 0;">$1. $2</div>');
-            
+
             // Bullet points (indented)
             html = html.replace(/^     • (.*$)/gim, '<div style="margin-left: 40px; margin: 4px 0; color: #6c757d;">• $1</div>');
             html = html.replace(/^   - (.*$)/gim, '<div style="margin-left: 24px; margin: 6px 0;">• $1</div>');
-            
+
             // Line breaks
             html = html.replace(/\n\n/g, '<br><br>');
             html = html.replace(/\n/g, '<br>');
-            
+
             return html;
         }
 
@@ -798,7 +806,7 @@
                 { num: 2, label: 'Employees' },
                 { num: 3, label: 'Schedule' }
             ];
-            
+
             let html = '<div class="step-indicator">';
             steps.forEach(step => {
                 let className = 'step-item';
@@ -809,7 +817,7 @@
                 } else {
                     className += ' pending';
                 }
-                
+
                 html += `<div class="${className}">
                     <div class="step-number">${step.num}</div>
                     <span>${step.label}</span>
@@ -824,20 +832,20 @@
                 addMessage('assistant', 'Error: No data was extracted. Please try uploading the file again.', false);
                 return;
             }
-            
+
             currentSessionId = sessionId;
             currentExtractedData = extractedData;
-            
+
             const weeks = extractedData.weeks || [];
             const assistantBubble = addMessage('assistant', 'Step 1: Please review and confirm the shift patterns.');
-            
+
             const stepBox = document.createElement('div');
             stepBox.className = 'confirmation-box';
             stepBox.innerHTML = createStepIndicator(1);
-            
+
             // Create editable table for shift patterns
             let tableHtml = '<table class="editable-table"><thead><tr><th>Week</th><th>Day</th><th>Shift Name</th><th>Start Time</th><th>End Time</th><th>Roles</th><th>Actions</th></tr></thead><tbody>';
-            
+
             if (weeks.length === 0) {
                 tableHtml += '<tr><td colspan="7" style="text-align: center; color: #6c757d; padding: 20px;">No shift patterns found. You can add shifts manually.</td></tr>';
             } else {
@@ -861,9 +869,9 @@
                     }
                 });
             }
-            
+
             tableHtml += '</tbody></table>';
-            
+
             stepBox.innerHTML += `
                 ${tableHtml}
                 <button class="add-btn" onclick="window.addNewShift()">+ Add Shift</button>
@@ -876,7 +884,7 @@
                     <button class="reject-btn" onclick="window.rejectExtraction('${sessionId}', this.closest('.confirmation-box'))">✗ Reject & Start Over</button>
                 </div>
             `;
-            
+
             assistantBubble.parentElement.appendChild(stepBox);
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
@@ -884,13 +892,13 @@
         function showStep2Employees(sessionId, extractedData) {
             const employees = extractedData.employees || [];
             const assistantBubble = addMessage('assistant', 'Step 2: Please review and confirm the employee list.');
-            
+
             const stepBox = document.createElement('div');
             stepBox.className = 'confirmation-box';
             stepBox.innerHTML = createStepIndicator(2);
-            
+
             let tableHtml = '<table class="editable-table"><thead><tr><th>First Name</th><th>Last Name</th><th>Email</th><th>Actions</th></tr></thead><tbody>';
-            
+
             if (employees.length === 0) {
                 tableHtml += '<tr><td colspan="4" style="text-align: center; color: #6c757d; padding: 20px;">No employees found. You can add employees manually.</td></tr>';
             } else {
@@ -903,9 +911,9 @@
                     </tr>`;
                 });
             }
-            
+
             tableHtml += '</tbody></table>';
-            
+
             stepBox.innerHTML += `
                 ${tableHtml}
                 <button class="add-btn" onclick="window.addNewEmployee()">+ Add Employee</button>
@@ -917,7 +925,7 @@
                     <button class="next-step-btn" onclick="window.confirmEmployees()">Confirm & Continue to Schedule →</button>
                 </div>
             `;
-            
+
             assistantBubble.parentElement.appendChild(stepBox);
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
@@ -925,13 +933,13 @@
         function showStep3Schedule(sessionId, extractedData) {
             const schedule = extractedData.schedule || [];
             const assistantBubble = addMessage('assistant', 'Step 3: Please review and confirm the schedule instances.');
-            
+
             const stepBox = document.createElement('div');
             stepBox.className = 'confirmation-box';
             stepBox.innerHTML = createStepIndicator(3);
-            
+
             let tableHtml = '<table class="editable-table"><thead><tr><th>Date</th><th>Shift Name</th><th>Start Time</th><th>End Time</th><th>Assigned People</th><th>Actions</th></tr></thead><tbody>';
-            
+
             if (schedule.length === 0) {
                 tableHtml += '<tr><td colspan="6" style="text-align: center; color: #6c757d; padding: 20px;">No schedule instances found.</td></tr>';
             } else {
@@ -941,7 +949,7 @@
                         const people = r.people_assigned || [];
                         return `${r.role_name || 'Unnamed'}: ${people.map(p => `${p.first_name || ''} ${p.last_name || ''}`).join(', ') || 'None'}`;
                     }).join('; ') : 'None';
-                    
+
                     tableHtml += `<tr data-schedule="${idx}">
                         <td>${escapeHtml(dateStr)}</td>
                         <td><input type="text" class="editable-input" value="${escapeHtml(item.shift_name || '')}" data-field="shift_name"></td>
@@ -951,14 +959,14 @@
                         <td><button class="remove-btn" onclick="window.removeScheduleItem(${idx})">Remove</button></td>
                     </tr>`;
                 });
-                
+
                 if (schedule.length > 50) {
                     tableHtml += `<tr><td colspan="6" style="text-align: center; color: #6c757d;">... and ${schedule.length - 50} more schedule instances</td></tr>`;
                 }
             }
-            
+
             tableHtml += '</tbody></table>';
-            
+
             stepBox.innerHTML += `
                 ${tableHtml}
                 <div class="feedback-section">
@@ -969,7 +977,7 @@
                     <button class="next-step-btn" onclick="window.confirmSchedule()">Confirm & Generate JSON Files →</button>
                 </div>
             `;
-            
+
             assistantBubble.parentElement.appendChild(stepBox);
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
@@ -977,37 +985,37 @@
         async function confirmShiftPatterns() {
             const stepBox = document.querySelector('.confirmation-box');
             const feedback = document.getElementById('shiftPatternsFeedback')?.value || '';
-            
+
             // Collect edited data from table
             const weeks = [];
             const rows = stepBox.querySelectorAll('tbody tr[data-week]');
             const weekMap = new Map();
-            
+
             rows.forEach(row => {
                 // Skip if this is a placeholder row (no data-shift attribute)
                 if (!row.dataset.shift) return;
-                
+
                 const weekIdx = parseInt(row.dataset.week) || 0;
                 const shiftIdx = parseInt(row.dataset.shift) || 0;
-                
+
                 if (!weekMap.has(weekIdx)) {
                     // Try to preserve original week number
                     const originalWeek = currentExtractedData.weeks?.[weekIdx];
-                    weekMap.set(weekIdx, { 
-                        week: originalWeek?.week || String(weekIdx + 1), 
-                        shifts: [] 
+                    weekMap.set(weekIdx, {
+                        week: originalWeek?.week || String(weekIdx + 1),
+                        shifts: []
                     });
                 }
-                
+
                 const week = weekMap.get(weekIdx);
                 const dayInput = row.querySelector('[data-field="day_of_week"]');
                 const shiftNameInput = row.querySelector('[data-field="shift_name"]');
                 const startTimeInput = row.querySelector('[data-field="start_time"]');
                 const endTimeInput = row.querySelector('[data-field="end_time"]');
-                
+
                 // Preserve original roles if available
                 const originalShift = currentExtractedData.weeks?.[weekIdx]?.shifts?.[shiftIdx];
-                
+
                 const shift = {
                     day_of_week: dayInput ? dayInput.value : '',
                     shift_name: shiftNameInput ? shiftNameInput.value : '',
@@ -1015,24 +1023,24 @@
                     end_time: endTimeInput ? endTimeInput.value : '',
                     roles: originalShift?.roles || []
                 };
-                
+
                 week.shifts.push(shift);
             });
-            
+
             weeks.push(...Array.from(weekMap.values()));
-            
+
             // If no weeks collected, create a default one
             if (weeks.length === 0) {
                 weeks.push({ week: '1', shifts: [] });
             }
-            
+
             try {
                 const response = await fetch('/api/confirm-shift-patterns', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ sessionId: currentSessionId, shiftPatterns: weeks, feedback })
                 });
-                
+
                 const result = await response.json();
                 if (result.success) {
                     stepBox.remove();
@@ -1049,11 +1057,11 @@
         async function confirmEmployees() {
             const stepBox = document.querySelector('.confirmation-box');
             const feedback = document.getElementById('employeesFeedback')?.value || '';
-            
+
             // Collect edited data from table
             const employees = [];
             const rows = stepBox.querySelectorAll('tbody tr[data-emp]');
-            
+
             rows.forEach(row => {
                 employees.push({
                     first_name: row.querySelector('[data-field="first_name"]').value,
@@ -1061,14 +1069,14 @@
                     email: row.querySelector('[data-field="email"]').value || null
                 });
             });
-            
+
             try {
                 const response = await fetch('/api/confirm-employees', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ sessionId: currentSessionId, employees, feedback })
                 });
-                
+
                 const result = await response.json();
                 if (result.success) {
                     stepBox.remove();
@@ -1085,17 +1093,17 @@
         async function confirmSchedule() {
             const stepBox = document.querySelector('.confirmation-box');
             const feedback = document.getElementById('scheduleFeedback')?.value || '';
-            
+
             // Collect edited data from table
             const schedule = [];
             const rows = stepBox.querySelectorAll('tbody tr[data-schedule]');
-            
+
             rows.forEach((row, idx) => {
                 const originalItem = currentExtractedData.schedule?.[idx];
                 const shiftNameInput = row.querySelector('[data-field="shift_name"]');
                 const startTimeInput = row.querySelector('[data-field="start_time"]');
                 const endTimeInput = row.querySelector('[data-field="end_time"]');
-                
+
                 schedule.push({
                     ...(originalItem || {}),
                     shift_name: shiftNameInput ? shiftNameInput.value : '',
@@ -1103,19 +1111,19 @@
                     end_time: endTimeInput ? endTimeInput.value : ''
                 });
             });
-            
+
             // Add remaining items that weren't shown
             if (currentExtractedData.schedule && currentExtractedData.schedule.length > 50) {
                 schedule.push(...currentExtractedData.schedule.slice(50));
             }
-            
+
             try {
                 const response = await fetch('/api/confirm-schedule', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ sessionId: currentSessionId, schedule, feedback })
                 });
-                
+
                 const result = await response.json();
                 if (result.success) {
                     stepBox.remove();
@@ -1135,13 +1143,13 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ sessionId: currentSessionId })
                 });
-                
+
                 const result = await response.json();
                 if (result.success) {
                     const successMsg = addMessage('assistant', '✓ All steps confirmed! Here are your JSON outputs:');
-                    
+
                     const outputs = result.outputs;
-                    
+
                     // Shift Pattern Template
                     const shiftPatternDiv = document.createElement('div');
                     shiftPatternDiv.className = 'json-output';
@@ -1151,7 +1159,7 @@
                         <a href="/api/download/shift-pattern" class="download-btn" download>Download JSON</a>
                     `;
                     successMsg.parentElement.appendChild(shiftPatternDiv);
-                    
+
                     // Employees
                     const employeesDiv = document.createElement('div');
                     employeesDiv.className = 'json-output';
@@ -1161,7 +1169,7 @@
                         <a href="/api/download/employees" class="download-btn" download>Download JSON</a>
                     `;
                     successMsg.parentElement.appendChild(employeesDiv);
-                    
+
                     // Soon Schedule
                     const soonScheduleDiv = document.createElement('div');
                     soonScheduleDiv.className = 'json-output';
@@ -1171,7 +1179,7 @@
                         <a href="/api/download/soon-schedule" class="download-btn" download>Download JSON</a>
                     `;
                     successMsg.parentElement.appendChild(soonScheduleDiv);
-                    
+
                     chatContainer.scrollTop = chatContainer.scrollHeight;
                 } else {
                     addMessage('assistant', `Error: ${result.error}`, false);
@@ -1182,14 +1190,14 @@
         }
 
         // Make functions globally accessible for onclick handlers
-        window.removeShift = function(weekIdx, shiftIdx) {
+        window.removeShift = function (weekIdx, shiftIdx) {
             if (confirm('Remove this shift?')) {
                 const row = document.querySelector(`tr[data-week="${weekIdx}"][data-shift="${shiftIdx}"]`);
                 if (row) row.remove();
             }
         };
 
-        window.addNewShift = function() {
+        window.addNewShift = function () {
             const tbody = document.querySelector('.editable-table tbody');
             if (!tbody) return;
             const newRow = document.createElement('tr');
@@ -1207,14 +1215,14 @@
             tbody.appendChild(newRow);
         };
 
-        window.removeEmployee = function(idx) {
+        window.removeEmployee = function (idx) {
             if (confirm('Remove this employee?')) {
                 const row = document.querySelector(`tr[data-emp="${idx}"]`);
                 if (row) row.remove();
             }
         };
 
-        window.addNewEmployee = function() {
+        window.addNewEmployee = function () {
             const tbody = document.querySelector('.editable-table tbody');
             if (!tbody) return;
             const newRow = document.createElement('tr');
@@ -1228,7 +1236,7 @@
             tbody.appendChild(newRow);
         };
 
-        window.removeScheduleItem = function(idx) {
+        window.removeScheduleItem = function (idx) {
             if (confirm('Remove this schedule instance?')) {
                 const row = document.querySelector(`tr[data-schedule="${idx}"]`);
                 if (row) row.remove();
@@ -1242,7 +1250,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ sessionId })
                 });
-                
+
                 if (confirmationBox) confirmationBox.remove();
                 currentSessionId = null;
                 currentExtractedData = null;
@@ -1261,13 +1269,13 @@
 
         async function uploadFile(file) {
             if (isLoading) return;
-            
+
             isLoading = true;
             sendBtn.disabled = true;
-            
+
             // Show user message
             const userBubble = addMessage('user', file, true);
-            
+
             // Show loading
             const loadingDiv = document.createElement('div');
             loadingDiv.className = 'message assistant';
@@ -1281,16 +1289,16 @@
             `;
             chatContainer.appendChild(loadingDiv);
             chatContainer.scrollTop = chatContainer.scrollHeight;
-            
+
             try {
                 const formData = new FormData();
                 formData.append('file', file);
-                
+
                 const response = await fetch('/api/upload', {
                     method: 'POST',
                     body: formData
                 });
-                
+
                 // Check if response is OK before parsing JSON
                 if (!response.ok) {
                     const errorText = await response.text();
@@ -1305,7 +1313,7 @@
                     addMessage('assistant', `Error: ${errorData.error || 'Failed to upload file'}. Please check the server console for details.`, false);
                     return;
                 }
-                
+
                 let result;
                 try {
                     const responseText = await response.text();
@@ -1318,51 +1326,51 @@
                     addMessage('assistant', 'Error: Invalid response from server. Please check the server console for details.', false);
                     return;
                 }
-                
+
                 console.log('Upload response received:', {
                     success: result.success,
                     hasOutputs: !!result.outputs,
                     resultKeys: Object.keys(result || {}),
                     fullResult: result
                 });
-                
+
                 // Remove loading message
                 loadingDiv.remove();
-                
+
                 if (result.success && result.outputs) {
                     // Use folderName from response, or extract from outputDir path
                     const folderName = result.folderName || (result.outputDir ? result.outputDir.split('/').pop() : 'timestamped-folder');
-                    
+
                     // Create download links that point to the actual file paths
                     const shiftPatternPath = result.filePaths?.shiftPatternTemplate || '/api/download/shift-pattern';
                     const employeesPath = result.filePaths?.employees || '/api/download/employees';
                     const soonSchedulePath = result.filePaths?.soonSchedule || '/api/download/soon-schedule';
-                    
+
                     // Create download buttons with proper event handlers
                     const messageBubble = addMessage('assistant', result.message, false);
-                    
+
                     // Create download section
                     const downloadSection = document.createElement('div');
                     downloadSection.style.marginTop = '16px';
-                    
+
                     const title = document.createElement('p');
                     title.style.marginBottom = '12px';
                     title.style.fontWeight = '600';
                     title.textContent = 'JSON files generated successfully:';
                     downloadSection.appendChild(title);
-                    
+
                     const buttonsContainer = document.createElement('div');
                     buttonsContainer.style.display = 'flex';
                     buttonsContainer.style.flexDirection = 'column';
                     buttonsContainer.style.gap = '8px';
-                    
+
                     // Create download buttons
                     const files = [
                         { name: 'shift-pattern-template.json', label: '📥 Download Shift Pattern Template', data: result.outputs.shiftPatternTemplate },
                         { name: 'employees.json', label: '📥 Download Employees JSON', data: result.outputs.employees },
                         { name: 'soon-schedule.json', label: '📥 Download Soon Schedule JSON', data: result.outputs.soonSchedule }
                     ];
-                    
+
                     files.forEach(file => {
                         const button = document.createElement('button');
                         button.textContent = file.label;
@@ -1378,18 +1386,18 @@
                         button.onclick = () => downloadJSON(file.name, file.data);
                         buttonsContainer.appendChild(button);
                     });
-                    
+
                     downloadSection.appendChild(buttonsContainer);
-                    
+
                     const folderInfo = document.createElement('p');
                     folderInfo.style.marginTop = '12px';
                     folderInfo.style.fontSize = '12px';
                     folderInfo.style.color = '#666';
                     folderInfo.textContent = `Files saved to: output/${folderName}`;
                     downloadSection.appendChild(folderInfo);
-                    
+
                     messageBubble.appendChild(downloadSection);
-                    
+
                     // Log the outputs for debugging
                     console.log('Generated outputs:', {
                         shiftPatternCount: result.outputs.shiftPatternTemplate?.length || 0,
@@ -1400,11 +1408,11 @@
                     addMessage('assistant', `Error: ${result.error || 'Unknown error occurred'}`, false);
                 }
             } catch (error) {
-                    loadingDiv.remove();
-                    console.error('Upload error:', error);
-                    const errorMsg = error.message || 'Unknown error occurred';
-                    addMessage('assistant', `Error processing file: ${errorMsg}. Please check the server logs for more details.`, false);
-                } finally {
+                loadingDiv.remove();
+                console.error('Upload error:', error);
+                const errorMsg = error.message || 'Unknown error occurred';
+                addMessage('assistant', `Error processing file: ${errorMsg}. Please check the server logs for more details.`, false);
+            } finally {
                 isLoading = false;
                 sendBtn.disabled = false;
                 fileInput.value = '';
@@ -1414,15 +1422,15 @@
         async function sendMessage() {
             const message = textInput.value.trim();
             if (!message || isLoading) return;
-            
+
             isLoading = true;
             sendBtn.disabled = true;
-            
+
             // Show user message
             addMessage('user', message);
             textInput.value = '';
             textInput.style.height = 'auto';
-            
+
             // Show loading
             const loadingDiv = document.createElement('div');
             loadingDiv.className = 'message assistant';
@@ -1436,7 +1444,7 @@
             `;
             chatContainer.appendChild(loadingDiv);
             chatContainer.scrollTop = chatContainer.scrollHeight;
-            
+
             try {
                 const response = await fetch('/api/chat', {
                     method: 'POST',
@@ -1452,12 +1460,12 @@
                         ]
                     })
                 });
-                
+
                 const result = await response.json();
-                
+
                 // Remove loading message
                 loadingDiv.remove();
-                
+
                 if (result.success) {
                     addMessage('assistant', result.message.content || result.message);
                 } else {
@@ -1473,5 +1481,5 @@
         }
     </script>
 </body>
-</html>
 
+</html>

@@ -70,13 +70,13 @@ Important guidelines:
 export async function extractScheduleData(filePath, mimeType) {
   try {
     console.log('Starting extraction for file:', filePath, 'mimeType:', mimeType);
-    
+
     // Parse the file
     const fileData = await parseFile(filePath, mimeType);
     console.log('File parsed successfully, type:', fileData.type);
-    
+
     let extractedData = null;
-    
+
     if (fileData.type === 'image') {
       console.log('Extracting from image...');
       extractedData = await extractFromImage(fileData);
@@ -108,14 +108,14 @@ export async function extractScheduleData(filePath, mimeType) {
     // Normalize the data structure - ensure weeks, employees, and schedule arrays exist
     // But preserve the original data if it's already normalized
     const normalizedData = {
-      weeks: Array.isArray(extractedData.weeks) 
-        ? extractedData.weeks 
+      weeks: Array.isArray(extractedData.weeks)
+        ? extractedData.weeks
         : (extractedData.weeks ? [extractedData.weeks] : []),
-      employees: Array.isArray(extractedData.employees) 
-        ? extractedData.employees 
+      employees: Array.isArray(extractedData.employees)
+        ? extractedData.employees
         : (extractedData.employees ? [extractedData.employees] : []),
-      schedule: Array.isArray(extractedData.schedule) 
-        ? extractedData.schedule 
+      schedule: Array.isArray(extractedData.schedule)
+        ? extractedData.schedule
         : (extractedData.schedule ? [extractedData.schedule] : [])
     };
 
@@ -150,9 +150,9 @@ export function formatExtractedDataForDisplay(extractedData) {
   const weeks = extractedData.weeks || [];
   const employees = extractedData.employees || [];
   const schedule = extractedData.schedule || [];
-  
+
   let formatted = '## 📋 Extracted Schedule Information\n\n';
-  
+
   // Format Shift Patterns
   if (weeks.length > 0) {
     formatted += '### 🔄 Shift Pattern Templates\n\n';
@@ -175,7 +175,7 @@ export function formatExtractedDataForDisplay(extractedData) {
       formatted += '\n';
     });
   }
-  
+
   // Format Employees
   if (employees.length > 0) {
     formatted += '### 👥 Employees\n\n';
@@ -188,7 +188,7 @@ export function formatExtractedDataForDisplay(extractedData) {
     });
     formatted += '\n';
   }
-  
+
   // Format Schedule
   if (schedule.length > 0) {
     formatted += '### 📅 Schedule Instances\n\n';
@@ -212,7 +212,7 @@ export function formatExtractedDataForDisplay(extractedData) {
       formatted += `... and ${schedule.length - 10} more schedule instances\n\n`;
     }
   }
-  
+
   return formatted;
 }
 
@@ -226,9 +226,9 @@ export async function processScheduleFile(filePath, mimeType) {
   try {
     // Parse the file
     const fileData = await parseFile(filePath, mimeType);
-    
+
     let extractedData = null;
-    
+
     if (fileData.type === 'image') {
       // Use Vision API for image processing
       extractedData = await extractFromImage(fileData);
@@ -244,7 +244,7 @@ export async function processScheduleFile(filePath, mimeType) {
 
     // Generate JSON outputs
     const outputPaths = await generateAllOutputs(extractedData);
-    
+
     // Read the generated JSON files
     const outputs = {
       shiftPatternTemplate: await readGeneratedJSON(outputPaths.shiftPatternTemplate),
@@ -311,7 +311,7 @@ Example structure:
 
     const content = response.choices[0].message.content;
     const parsed = JSON.parse(content);
-    
+
     // Validate and normalize the structure
     return {
       weeks: Array.isArray(parsed.weeks) ? parsed.weeks : (parsed.weeks ? [parsed.weeks] : []),
@@ -366,7 +366,7 @@ Spreadsheet data:\n${spreadsheetText}`
 
     const content = response.choices[0].message.content;
     const parsed = JSON.parse(content);
-    
+
     // Validate and normalize the structure
     return {
       weeks: Array.isArray(parsed.weeks) ? parsed.weeks : (parsed.weeks ? [parsed.weeks] : []),
@@ -434,23 +434,23 @@ PDF content (${pdfData.numPages || 1} pages):\n${pdfData.text || 'No text conten
     const content = response.choices[0].message.content;
     console.log('Response content length:', content?.length || 0);
     console.log('Response preview:', content?.substring(0, 200) || 'No content');
-    
+
     const parsed = JSON.parse(content);
     console.log('Parsed JSON keys:', Object.keys(parsed));
-    
+
     // Validate and normalize the structure
     const normalized = {
       weeks: Array.isArray(parsed.weeks) ? parsed.weeks : (parsed.weeks ? [parsed.weeks] : []),
       employees: Array.isArray(parsed.employees) ? parsed.employees : [],
       schedule: Array.isArray(parsed.schedule) ? parsed.schedule : []
     };
-    
+
     console.log('Normalized PDF extraction:', {
       weeksCount: normalized.weeks.length,
       employeesCount: normalized.employees.length,
       scheduleCount: normalized.schedule.length
     });
-    
+
     return normalized;
   } catch (error) {
     console.error('Error extracting from PDF:', error);
@@ -471,11 +471,11 @@ PDF content (${pdfData.numPages || 1} pages):\n${pdfData.text || 'No text conten
  */
 function formatSpreadsheetForPrompt(spreadsheetData) {
   let text = '';
-  
+
   for (const [sheetName, rows] of Object.entries(spreadsheetData.sheets)) {
     text += `\nSheet: ${sheetName}\n`;
     text += '---\n';
-    
+
     // Convert rows to a table-like format
     for (const row of rows) {
       if (row && row.length > 0) {
@@ -484,7 +484,7 @@ function formatSpreadsheetForPrompt(spreadsheetData) {
     }
     text += '\n';
   }
-  
+
   return text;
 }
 
@@ -496,10 +496,10 @@ function formatSpreadsheetForPrompt(spreadsheetData) {
  */
 export async function refineExtraction(originalData, feedbackData) {
   const { type, feedback, currentData } = feedbackData;
-  
+
   let prompt = '';
   let dataToRefine = '';
-  
+
   if (type === 'shiftPatterns') {
     prompt = `The user has provided feedback on the extracted shift patterns. Please refine the data based on their feedback.
     

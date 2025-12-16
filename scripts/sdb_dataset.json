@@ -1,0 +1,38 @@
+[
+    {
+        "id": "1",
+        "challenge": "My employees are constantly complaining about unfair shift distribution.",
+        "expected_classification": "Fairness",
+        "expected_missing_signal": "OPERATIONAL_SHAPE"
+    },
+    {
+        "id": "2",
+        "challenge": "We are spending way too much on overtime and agency staff.",
+        "expected_classification": "Cost",
+        "expected_missing_signal": "OPERATIONAL_SHAPE"
+    },
+    {
+        "id": "3",
+        "challenge": "It takes me 3 days to build a schedule for 50 people.",
+        "expected_classification": "Complexity",
+        "expected_missing_signal": "OPERATIONAL_SHAPE"
+    },
+    {
+        "id": "4",
+        "challenge": "We keep getting fined for violating labor laws regarding breaks.",
+        "expected_classification": "Compliance",
+        "expected_missing_signal": "OPERATIONAL_SHAPE"
+    },
+    {
+        "id": "5",
+        "challenge": "We have gaps in our schedule every weekend.",
+        "expected_classification": "Coverage",
+        "expected_missing_signal": "COST_URGENCY"
+    },
+    {
+        "id": "6",
+        "challenge": "I need to make sure everyone gets at least 2 weekends off per month.",
+        "expected_classification": "Fairness",
+        "expected_missing_signal": "OPERATIONAL_SHAPE"
+    }
+]

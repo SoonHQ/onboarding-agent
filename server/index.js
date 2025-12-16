@@ -65,6 +65,8 @@ app.use((err, req, res, next) => {
 ensureDirectories().then(() => {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`- Schedule Agent: http://localhost:${PORT}/`);
+    console.log(`- Onboarding Agent: http://localhost:${PORT}/onboarding.html`);
     console.log(`OpenAI API Key configured: ${process.env.OPENAI_API_KEY ? 'Yes' : 'No'}`);
   });
 });

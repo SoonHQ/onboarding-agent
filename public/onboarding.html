@@ -329,6 +329,49 @@
         .text-input-field:focus {
             border-color: var(--primary);
         }
+
+        /* Debug Panel */
+        .debug-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff00;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 1000;
+            max-width: 300px;
+            display: none;
+            /* Hidden by default, toggle with 'D' key */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .debug-row {
+            margin-bottom: 8px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 4px;
+        }
+
+        .debug-label {
+            color: #888;
+            font-weight: bold;
+        }
+
+        .signal-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #333;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+
+        .signal-badge.active {
+            background: #00ff00;
+            color: black;
+        }
     </style>
 </head>
 
@@ -494,10 +537,44 @@
                 <div id="resultHistory">
                     <!-- Dynamic History -->
                 </div>
+
+                <div id="resultEnrichment"
+                    style="margin-top: 24px; border-top: 1px solid #e3e8ee; padding-top: 16px; display: none;">
+                    <h3
+                        style="font-size: 14px; color: var(--text-gray); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Enriched Data (Apollo)
+                    </h3>
+                    <div id="enrichedDataContent" style="font-size: 14px; color: var(--text-dark); line-height: 1.6;">
+                    </div>
+                </div>
             </div>
 
             <button class="btn-primary" onclick="restartPrototype()" style="width: 100%; max-width: 100%;">Restart
                 Prototype</button>
+        </div>
+    </div>
+
+    <!-- Debug Panel -->
+    <div id="debugPanel" class="debug-panel">
+        <div class="debug-row">
+            <div class="debug-label">Problem Classification</div>
+            <div id="debugClass">None</div>
+        </div>
+        <div class="debug-row">
+            <div class="debug-label">Missing Signal</div>
+            <div id="debugMissing">None</div>
+        </div>
+        <div class="debug-row">
+            <div class="debug-label">Signals Collected</div>
+            <div id="debugSignals">
+                <span class="signal-badge" id="sigShape">SHAPE</span>
+                <span class="signal-badge" id="sigCost">COST</span>
+                <span class="signal-badge" id="sigConstraints">CONSTRAINTS</span>
+            </div>
+        </div>
+        <div class="debug-row" style="border:none;">
+            <div class="debug-label">Enriched Context</div>
+            <div id="debugContext" style="white-space: pre-wrap; max-height: 100px; overflow-y: auto;">{}</div>
         </div>
     </div>
 
@@ -509,6 +586,15 @@
         let history = []; // Array of { question, answer }
         let userEmail = '';
         let companyData = {};
+
+        // SDB State
+        let problemClassification = '';
+        let missingSignal = '';
+        let signalsCollected = {
+            operational_shape: false,
+            cost_urgency: false,
+            solver_constraints: false
+        };
 
         // Load from localStorage if available
         try {
@@ -552,6 +638,32 @@
         const answerInput = document.getElementById('answerInput');
         const nextQuestionBtn = document.getElementById('nextQuestionBtn');
         const skipBtn = document.getElementById('skipBtn');
+
+        // Debug Panel Elements
+        const debugPanel = document.getElementById('debugPanel');
+        const debugClass = document.getElementById('debugClass');
+        const debugMissing = document.getElementById('debugMissing');
+        const debugContext = document.getElementById('debugContext');
+        const sigShape = document.getElementById('sigShape');
+        const sigCost = document.getElementById('sigCost');
+        const sigConstraints = document.getElementById('sigConstraints');
+
+        // Toggle Debug Panel
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'D' && e.shiftKey) {
+                debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
+            }
+        });
+
+        function updateDebugPanel() {
+            debugClass.textContent = problemClassification || 'None';
+            debugMissing.textContent = missingSignal || 'None';
+            debugContext.textContent = JSON.stringify(companyData, null, 2);
+
+            sigShape.classList.toggle('active', signalsCollected.operational_shape);
+            sigCost.classList.toggle('active', signalsCollected.cost_urgency);
+            sigConstraints.classList.toggle('active', signalsCollected.solver_constraints);
+        }
 
         // Email Step
         emailContinueBtn.addEventListener('click', handleEmailSubmit);
@@ -597,6 +709,7 @@
                             }
                         });
                     }
+                    updateDebugPanel();
                 }
             } catch (e) {
                 console.error(e);
@@ -638,6 +751,27 @@
 
         skipBtn.addEventListener('click', () => handleNextQuestion(true));
 
+        const backBtn = document.getElementById('backBtn');
+        backBtn.addEventListener('click', () => {
+            if (history.length > 0) {
+                // Go back to previous question
+                const lastEntry = history.pop();
+                currentQuestionIndex--;
+
+                // Restore state (simplified for prototype)
+                // In a real app we'd need to restore the exact SDB state from history
+                // For now, just re-show the previous question
+                showQuestion(lastEntry.question, currentQuestionIndex);
+
+                // Update localStorage
+                localStorage.setItem('onboarding_history', JSON.stringify(history));
+            } else {
+                // Go back to challenge input
+                dynamicQuestionStep.classList.add('hidden');
+                step1.classList.remove('hidden');
+            }
+        });
+
         // Mock Enrichment (Simulating finding company info from email if typed, 
         // but here we just look for domain-like text for the prototype)
         challengeInput.addEventListener('input', (e) => {
@@ -670,7 +804,10 @@
                 const response = await fetch('/api/onboarding/analyze-challenge', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ challenge: userChallenge })
+                    body: JSON.stringify({
+                        challenge: userChallenge,
+                        enrichedContext: companyData
+                    })
                 });
 
                 const data = await response.json();
@@ -684,6 +821,12 @@
                 }
 
                 currentQuestion = data.question;
+                problemClassification = data.problem_classification;
+                missingSignal = data.missing_signal;
+
+                // Mark missing signal as NOT collected (logic handled in next-question mostly, but good to reset)
+                updateDebugPanel();
+
                 currentQuestionIndex = 0;
                 history = [];
 
@@ -754,7 +897,9 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         challenge: userChallenge,
-                        history: history
+                        history: history,
+                        enrichedContext: companyData,
+                        problem_classification: problemClassification
                     })
                 });
 
@@ -766,6 +911,22 @@
                 }
 
                 currentQuestion = data.question;
+                missingSignal = data.missing_signal;
+
+                // Update collected signals logic (simple inference for prototype)
+                // If we moved to a new missing signal, it implies the previous one was collected
+                // Ideally backend returns 'signals_collected' state, but for now we infer:
+                if (missingSignal === 'OPERATIONAL_SHAPE') signalsCollected.operational_shape = false; // Waiting for it
+                else signalsCollected.operational_shape = true; // Assume collected if not missing (and we are past start)
+
+                if (missingSignal === 'COST_URGENCY') signalsCollected.cost_urgency = false;
+                else if (history.length > 0) signalsCollected.cost_urgency = true;
+
+                if (missingSignal === 'SOLVER_CONSTRAINTS') signalsCollected.solver_constraints = false;
+                else if (history.length > 1) signalsCollected.solver_constraints = true;
+
+                updateDebugPanel();
+
                 currentQuestionIndex++;
 
                 setTimeout(() => {
@@ -797,6 +958,28 @@
                     <p style="color: var(--primary);">${h.answer}</p>
                 </div>
             `).join('');
+
+            // Show Enriched Data if available
+            const resultEnrichment = document.getElementById('resultEnrichment');
+            const enrichedDataContent = document.getElementById('enrichedDataContent');
+
+            console.log('DEBUG: companyData in showResults:', companyData);
+
+            if (companyData && companyData.found) {
+                console.log('DEBUG: Rendering enriched data');
+                resultEnrichment.style.display = 'block';
+                const c = companyData.company;
+                enrichedDataContent.innerHTML = `
+                    <p><strong>Company:</strong> ${c.name}</p>
+                    <p><strong>Industry:</strong> ${c.industry || 'N/A'}</p>
+                    <p><strong>Role:</strong> ${c.user_role || 'N/A'}</p>
+                    <p><strong>Tech Stack:</strong> ${c.tech_stack ? c.tech_stack.join(', ') : 'N/A'}</p>
+                    <p><strong>Website:</strong> <a href="${c.website_url}" target="_blank">${c.website_url}</a></p>
+                `;
+            } else {
+                console.log('DEBUG: Hiding enriched data (found=false or no data)');
+                resultEnrichment.style.display = 'none';
+            }
 
             resultsStep.classList.remove('hidden');
         }
